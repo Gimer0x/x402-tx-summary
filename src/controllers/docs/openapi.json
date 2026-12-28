@@ -4,13 +4,9 @@
     "title": "x402 Semantic Transaction Summary API",
     "version": "0.1.0",
     "description": "Semantic blockchain transaction decoder protected by x402 pay-per-call middleware.\n\nMain flow:\n1. Client calls `GET /summary?network=&tx_hash=` or `GET /summary/{network}/{tx_hash}`.\n2. If unpaid, API returns `402 Payment Required` with accepted payment requirements.\n3. Client pays via x402 and retries.\n4. API returns semantic summary JSON.\n",
-    "guidance": "Use GET with query parameters or path parameters for `network` and `tx_hash`.\nTreat this as a paid endpoint via x402:\n- First call may return 402 Payment Required.\n- Pay using x402 (v2 header `Payment-Signature` or an x402 SDK) and retry the same URL.\n- Prefer public HTTPS origin (e.g. api.dappdojo.com) so resource URLs are consistent.\n"
+    "guidance": "Use GET with query parameters or path parameters for `network` and `tx_hash`.\nTreat this as a paid endpoint via x402:\n- First call may return 402 Payment Required.\n- Pay using x402 (v2 header `Payment-Signature` or an x402 SDK) and retry the same URL.\n- Prefer public HTTPS origin (e.g. x402-tx-summary.fly.dev) so resource URLs are consistent.\n"
   },
   "servers": [
-    {
-      "url": "https://api.dappdojo.com",
-      "description": "Custom domain (optional)"
-    },
     {
       "url": "https://x402-tx-summary.fly.dev",
       "description": "Fly deployment"
@@ -33,7 +29,7 @@
         "x-payment-info": {
           "price": {
             "mode": "fixed",
-            "amount": "0.001",
+            "amount": "0.01",
             "currency": "USD"
           },
           "protocols": [
@@ -184,7 +180,7 @@
                   "baseUsdc": {
                     "value": {
                       "resource": {
-                        "url": "https://api.dappdojo.com/summary",
+                        "url": "https://x402-tx-summary.fly.dev/summary",
                         "description": "Semantic transaction decode result",
                         "mimeType": "application/json"
                       },
@@ -192,7 +188,7 @@
                         {
                           "scheme": "exact",
                           "network": "eip155:8453",
-                          "amount": "1000",
+                          "amount": "10000",
                           "payTo": "0x03ae0E3557A3e708aBEFAF0a8248D0e09CaA57E3",
                           "maxTimeoutSeconds": 300,
                           "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
@@ -244,7 +240,7 @@
         "x-payment-info": {
           "price": {
             "mode": "fixed",
-            "amount": "0.001",
+            "amount": "0.01",
             "currency": "USD"
           },
           "protocols": [{ "x402": {} }]
@@ -362,7 +358,7 @@
                   "baseUsdc": {
                     "value": {
                       "resource": {
-                        "url": "https://api.dappdojo.com/summary/8453/0x47807d99d1748731e70eaf66da01ac822b845c179053cb652b0f08ba444b24a1",
+                        "url": "https://x402-tx-summary.fly.dev/summary/8453/0x47807d99d1748731e70eaf66da01ac822b845c179053cb652b0f08ba444b24a1",
                         "description": "Semantic transaction decode result",
                         "mimeType": "application/json"
                       },
@@ -370,7 +366,7 @@
                         {
                           "scheme": "exact",
                           "network": "eip155:8453",
-                          "amount": "1000",
+                          "amount": "10000",
                           "payTo": "0x03ae0E3557A3e708aBEFAF0a8248D0e09CaA57E3",
                           "maxTimeoutSeconds": 300,
                           "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
@@ -786,7 +782,7 @@
           },
           "amount": {
             "type": "string",
-            "example": "1000"
+            "example": "10000"
           },
           "maxTimeoutSeconds": {
             "type": "integer",

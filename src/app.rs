@@ -15,7 +15,7 @@ use tower_governor::{
 };
 use tower_http::limit::RequestBodyLimitLayer;
 use tower_http::{
-    cors::{AllowOrigin, CorsLayer},
+    cors::{Any, CorsLayer},
     timeout::TimeoutLayer,
     trace::TraceLayer,
 };
@@ -24,14 +24,13 @@ use x402_axum::X402Middleware;
 use x402_chain_eip155::{KnownNetworkEip155, V2Eip155Exact};
 use x402_types::networks::USDC;
 
+use crate::utils::bazaar::enrich_payment_required_for_x402scan;
 use crate::{
     config::Config,
-    routes::api_routes::{openapi_routes, ok_route, tx_routes},
+    routes::api_routes::{ok_route, openapi_routes, tx_routes},
 };
-use crate::utils::bazaar::{enrich_payment_required_for_x402scan};
 
 pub async fn build_app(config: Config) -> eyre::Result<Router> {
-
     let governor_config = GovernorConfigBuilder::default()
         // Slightly relaxed limits to avoid false 429s during automated discovery probes.
         .per_second(10)
@@ -59,7 +58,9 @@ pub async fn build_app(config: Config) -> eyre::Result<Router> {
             Duration::from_secs(20),
         ));
 
-    let receiver_address: Address = config.receiver_address.parse()
+    let receiver_address: Address = config
+        .receiver_address
+        .parse()
         .map_err(|e| eyre::eyre!("Invalid receiver address: {}", e))?;
 
     let price: f64 = config.request_price;
@@ -70,7 +71,7 @@ pub async fn build_app(config: Config) -> eyre::Result<Router> {
         x402_mw = x402_mw.with_base_url(Url::parse(base)?);
     }
 
-    // Note: we are using Base Sepolia for the x402 price tag.
+    // Base mainnet USDC, which is the network AgentCash can pay.
     let x402 = x402_mw
         .with_price_tag(V2Eip155Exact::price_tag(
             receiver_address,
@@ -86,32 +87,31 @@ pub async fn build_app(config: Config) -> eyre::Result<Router> {
     let paid_api = tx_routes()
         .layer(middleware_stack)
         .layer(x402)
-        .layer(middleware::map_response(mirror_payment_required_into_body))
-        .layer(cors(config.cors_origin));
+        .layer(middleware::map_response(mirror_payment_required_into_body));
 
     let app = Router::new()
         .merge(ok_route())
         .merge(openapi_routes())
-        .merge(paid_api);
+        .merge(paid_api)
+        .layer(cors());
 
     Ok(app)
 }
 
-fn cors(domain: String) -> CorsLayer {
-    use axum::http::{HeaderValue, Method};
-    use tower_http::cors::Any;
-
-    let origin = HeaderValue::from_str(&domain).expect("invalid CORS origin");
-    let allow_origin = AllowOrigin::list(vec![origin]);
+// Any website may call this API: access depends on the x402 payment, never on cookies or logins.
+// Browsers hide the payment headers from page scripts unless they are exposed.
+fn cors() -> CorsLayer {
+    use axum::http::Method;
 
     CorsLayer::new()
-        .allow_origin(allow_origin) // restrict in prod
+        .allow_origin(Any)
         .allow_methods([Method::GET, Method::POST])
         .allow_headers(Any)
+        .expose_headers(Any)
 }
 
-// This function turns a 402 “you need to pay” answer that might only live in a header 
-// into the same information also shown in the JSON body, so it’s easier to read and work 
+// This function turns a 402 “you need to pay” answer that might only live in a header
+// into the same information also shown in the JSON body, so it’s easier to read and work
 //with—especially for beginners and automated tools.
 async fn mirror_payment_required_into_body(mut res: Response) -> Response {
     if res.status() != StatusCode::PAYMENT_REQUIRED {

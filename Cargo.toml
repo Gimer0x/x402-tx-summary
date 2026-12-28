@@ -30,3 +30,9 @@ tower_governor = "0.8.0"
 url = "2.5"
 base64 = "0.22"
 
+# alloy-sol-macro 1.5.7 only accepts proc-macro-error2 2.0.0..=2.0.1, and 2.0.1
+# re-exports a private `proc_macro`, which future Rust rejects. This patch is that
+# crate with `pub extern crate proc_macro`.
+[patch.crates-io]
+proc-macro-error2 = { path = "patches/proc-macro-error2" }
+

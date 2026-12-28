@@ -11,15 +11,35 @@ pub fn enrich_payment_required_for_x402scan(mut value: serde_json::Value) -> ser
     }
 
     let bazaar = serde_json::json!({
+        "info": {
+            "input": {
+                "type": "http",
+                "method": "GET",
+                "queryParams": {
+                    "network": "84532",
+                    "tx_hash": "0xdb0cd18ac60baed13c46432771281e5e5ef1e1d4adc9308f40bc07b5a8352064"
+                }
+            },
+            "output": {
+                "type": "json",
+                "example": {
+                    "schema_version": "0.1.0",
+                    "tx_hash": "0xdb0cd18ac60baed13c46432771281e5e5ef1e1d4adc9308f40bc07b5a8352064",
+                    "data": {}
+                }
+            }
+        },
         "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
             "type": "object",
             "properties": {
                 "input": {
                     "type": "object",
                     "properties": {
+                        "type": { "type": "string", "const": "http" },
+                        "method": { "type": "string", "enum": ["GET", "HEAD", "DELETE"] },
                         "queryParams": {
                             "type": "object",
-                            "required": ["network", "tx_hash"],
                             "properties": {
                                 "network": {
                                     "type": "string",
@@ -31,13 +51,16 @@ pub fn enrich_payment_required_for_x402scan(mut value: serde_json::Value) -> ser
                                     "description": "0x-prefixed 32-byte transaction hash.",
                                     "pattern": "^0x[a-fA-F0-9]{64}$"
                                 }
-                            }
+                            },
+                            "required": ["network", "tx_hash"]
                         }
-                    }
+                    },
+                    "required": ["type", "method"]
                 },
                 "output": {
                     "type": "object",
                     "properties": {
+                        "type": { "type": "string" },
                         "example": {
                             "type": "object",
                             "properties": {
@@ -46,9 +69,11 @@ pub fn enrich_payment_required_for_x402scan(mut value: serde_json::Value) -> ser
                                 "data": { "type": "object" }
                             }
                         }
-                    }
+                    },
+                    "required": ["type"]
                 }
-            }
+            },
+            "required": ["input"]
         }
     });
 

@@ -48,11 +48,7 @@ fly secrets set -a YOUR_APP_NAME \
   BASE_SEPOLIA_RPC_URL="https://..."
 ```
 
-Optional (CORS for browser clients):
-
-```bash
-fly secrets set -a YOUR_APP_NAME CORS_ORIGIN="https://your-frontend.example.com"
-```
+CORS needs no setting: any website can call the API, because access depends on the x402 payment.
 
 `SERVER_ADDR` is already set in `fly.toml` `[env]` as `0.0.0.0:8080`. Override with a secret only if you need a different port.
 
@@ -78,7 +74,7 @@ Expect `200` and body `ok`.
 
 1. `fly certs add api.example.com -a YOUR_APP_NAME`
 2. Add the DNS records Fly shows (usually CNAME to `YOUR_APP_NAME.fly.dev`).
-3. Set `CORS_ORIGIN` to the **browser Origin** that will call the API (often your main site, not necessarily the API hostname).
+3. Set `X402_PUBLIC_BASE_URL` to `https://api.example.com`, so payment requests advertise the new address.
 
 ## Troubleshooting
 

@@ -40,7 +40,7 @@ Routes are defined in [`src/routes/api_routes.rs`](src/routes/api_routes.rs); ha
 - `tx_hash`: transaction hash (0x-prefixed 32-byte hex string)
 
 #### Example
-To run the client define the .env variables `EVM_PRIVATE_KEY` and `SERVER_HOST`. The account must have enough `USDC` funds on `Base` to pay for the service (e.g., 0.001 USDC). The `SERVER_HOST` is the host name of the API server, if you are running the project locally, you have to expose it via a tunneling setup (e.g., ngrok).
+To run the client define the .env variables `EVM_PRIVATE_KEY` and `SERVER_HOST`. The account must have enough `USDC` funds on `Base` to pay for the service (e.g., 0.01 USDC). The `SERVER_HOST` is the host name of the API server, if you are running the project locally, you have to expose it via a tunneling setup (e.g., ngrok).
 
  and send a request, example:
 ```bash
@@ -50,11 +50,11 @@ cargo run -q 8453 0x84fdb2d79c552eea98f01d905ac775d78f7c135ddd1c9b8a6bb76b701797
 Examples (browser or `curl`; unpaid calls return **402** until x402 payment):
 
 ```bash
-curl -sS "https://api.dappdojo.com/summary?network=8453&tx_hash=0x47807d99d1748731e70eaf66da01ac822b845c179053cb652b0f08ba444b24a1" -i | head
+curl -sS "https://x402-tx-summary.fly.dev/summary?network=8453&tx_hash=0x47807d99d1748731e70eaf66da01ac822b845c179053cb652b0f08ba444b24a1" -i | head
 ```
 
 ```bash
-curl -sS "https://api.dappdojo.com/summary/8453/0x47807d99d1748731e70eaf66da01ac822b845c179053cb652b0f08ba444b24a1" -i | head
+curl -sS "https://x402-tx-summary.fly.dev/summary/8453/0x47807d99d1748731e70eaf66da01ac822b845c179053cb652b0f08ba444b24a1" -i | head
 ```
 
 Note: Without an x402-capable client (or `Payment-Signature`), you will get **402 Payment Required**. See `client-x402` for a paid example.
@@ -103,7 +103,6 @@ The server expects these variables:
 ### Optional
 
 - `SERVER_ADDR` — bind address (default `0.0.0.0:8080`; Fly sets this in `fly.toml` `[env]`)
-- `CORS_ORIGIN` — exact browser `Origin` allowed for CORS (default in code may be your site)
 
 ### Etherscan
 
